@@ -2657,7 +2657,7 @@ const app = {
   adminTab: 'overview', toastTimer: null, activeExam: null, activeCourseGroup: null,
   activeCourseMenu: null, activeCourseTopic: null, activeDifficulty: null,
   activeTestNumber: null, courseMenuView: null, returnToMenuView: null,
-  quizSession: null, localTestResults: null,
+  quizSession: null, quizTimerInterval: null, localTestResults: null,
   questionManager: { exam: 'TYT', courseKey: 'matematik:matematik', topic: 'Temel Kavramlar', difficulty: 'Çok Kolay', testNumber: 1 },
   questionBankLoaded: false, questionBankLoading: false, questionBankAvailable: false, questionBankError: '',
   examPanelTimers: {},
@@ -2730,9 +2730,8 @@ const difficultiesForCourse = (exam, courseId) => (exam === 'TYT' && courseId ==
   : DIFFICULTIES;
 const testCountForDifficulty = (exam, courseId, topic, difficulty) => exam === 'TYT'
   && courseId === 'matematik'
-  && topic === TEMEL_ATMA_TOPIC
   && difficulty === TEMEL_ATMA_DIFFICULTY
-  ? Math.min(TEMEL_ATMA_TEST_COUNT, window.YKS_TEMEL_TESTS?.length || TEMEL_ATMA_TEST_COUNT)
+  ? TEMEL_ATMA_TEST_COUNT
   : TESTS_PER_DIFFICULTY;
 const testSlotsForTopic = (exam, courseId, topic) => difficultiesForCourse(exam, courseId).map((difficulty) => ({
   difficulty,
@@ -2757,7 +2756,8 @@ const testResultFor = (topicKey, difficulty, testNumber, profile = app.profile) 
     completed: result.completed === true,
     correct: Math.max(0, Number(result.correct) || 0),
     wrong: Math.max(0, Number(result.wrong) || 0),
-    blank: Math.max(0, Number(result.blank) || 0)
+    blank: Math.max(0, Number(result.blank) || 0),
+    duration_seconds: Math.max(0, Number(result.duration_seconds) || 0)
   };
 };
 const topicCompletedTestCount = (topicKey, profile = app.profile, testSlots = DIFFICULTIES.map((difficulty) => ({ difficulty, count: TESTS_PER_DIFFICULTY })) ) => testSlots.reduce((sum, slot) => sum + Array.from({ length: slot.count }, (_, index) => testResultFor(topicKey, slot.difficulty, index + 1, profile).completed ? 1 : 0).reduce((a, b) => a + b, 0), 0);
@@ -2819,7 +2819,13 @@ function hideDrawer() {
   $('#menuButton').setAttribute('aria-expanded', 'false'); $('#menuButton').setAttribute('aria-label', 'Menüyü aç'); $('#scrim').hidden = true;
 }
 function closeComing() {
+  if (app.courseMenuView === 'test-stats') {
+    app.activeTestNumber = null;
+    openTopicTests(app.activeDifficulty);
+    return;
+  }
   if (app.courseMenuView === 'quiz') {
+    clearQuizTimer();
     app.quizSession = null;
     app.returnToMenuView = null;
     openTopicTests(app.activeDifficulty);
@@ -2946,6 +2952,7 @@ function openTopicTests(difficulty) {
   app.courseMenuView = 'tests';
   app.returnToMenuView = null;
   app.quizSession = null;
+  clearQuizTimer();
   $('#comingView').classList.remove('quiz-mode');
   $('#quizScreen').hidden = true;
   $('#comingDescription').hidden = false;
@@ -2955,8 +2962,8 @@ function openTopicTests(difficulty) {
   const testCount = testCountForDifficulty(exam, course.id, app.activeCourseTopic, difficulty);
   $('#comingLabel').textContent = `${exam} · ${difficulty.toLocaleUpperCase('tr-TR')} TESTLERİ`;
   $('#comingTitle').textContent = app.activeCourseTopic;
-  $('#comingDescription').textContent = isTemelAtmaRoute()
-    ? 'Temel işlem pratiği için test seç. İlk 15 testte 10, son 5 testte 15 soru var.'
+  $('#comingDescription').textContent = isTytMathEasyRoute()
+    ? 'İlk 15 testte 10 soru bulunur. Son 5 test, bu konunun farklı kazanımlarını bir araya getiren 15 soruluk karma testlerdir.'
     : `${difficulty} seviyesindeki testlerden birini seç.`;
   $('#comingSoon').hidden = true;
   $('#feedbackForm').hidden = true;
@@ -2969,16 +2976,16 @@ function openTopicTests(difficulty) {
     const success = attempts ? Math.round(result.correct / attempts * 100) : 0;
     const completion = result.completed ? 100 : 0;
     const expanded = app.activeTestNumber === testNumber;
-    return `<article class="topic-test-card ${expanded ? 'is-open' : ''}"><button class="topic-test-open" type="button" data-topic-test="${testNumber}" aria-expanded="${expanded}" aria-controls="topicTestDetails${testNumber}"><span>Test ${testNumber}</span><span class="topic-test-chevron" aria-hidden="true">⌄</span></button><div class="topic-test-info" id="topicTestDetails${testNumber}" ${expanded ? '' : 'hidden'}><div class="topic-test-stats"><div><span>Tamamlama</span><strong>%${completion}</strong></div><div><span>Başarı</span><strong>%${success}</strong></div><div><span>Doğru</span><strong>${result.correct}</strong></div><div><span>Yanlış</span><strong>${result.wrong}</strong></div><div><span>Boş</span><strong>${result.blank}</strong></div></div><button class="topic-test-start" type="button" data-start-test="${testNumber}">Teste Başla <span aria-hidden="true">→</span></button></div></article>`;
+    const title = isTytMathEasyRoute() && testNumber >= 16 ? `Test ${testNumber} · Karma` : `Test ${testNumber}`;
+    return `<article class="topic-test-card ${expanded ? 'is-open' : ''}"><button class="topic-test-open" type="button" data-topic-test="${testNumber}" aria-expanded="${expanded}" aria-controls="topicTestDetails${testNumber}"><span>${title}</span><span class="topic-test-chevron" aria-hidden="true">⌄</span></button><div class="topic-test-info" id="topicTestDetails${testNumber}" ${expanded ? '' : 'hidden'}><div class="topic-test-stats"><div><span>Tamamlama</span><strong>%${completion}</strong></div><div><span>Başarı</span><strong>%${success}</strong></div><div><span>Doğru</span><strong>${result.correct}</strong></div><div><span>Yanlış</span><strong>${result.wrong}</strong></div><div><span>Boş</span><strong>${result.blank}</strong></div></div><button class="topic-test-start" type="button" data-start-test="${testNumber}">Teste Başla <span aria-hidden="true">→</span></button></div></article>`;
   }).join('') + '<p class="topic-test-footer">Yeni Testler Eklenmeye Devam Edecek...</p>';
   $('#topicTestChoices').hidden = false;
   $('#comingView').classList.add('show');
   $('#comingView').setAttribute('aria-hidden', 'false');
 }
-function isTemelAtmaRoute() {
+function isTytMathEasyRoute() {
   return app.activeCourseMenu?.exam === 'TYT'
     && app.activeCourseMenu?.id === 'matematik'
-    && app.activeCourseTopic === TEMEL_ATMA_TOPIC
     && app.activeDifficulty === TEMEL_ATMA_DIFFICULTY;
 }
 function parseTurkishNumber(value) {
@@ -3097,8 +3104,9 @@ function optionsForQuestion(question, testNumber, questionIndex) {
   return shuffled.map((text, index) => ({ text, letter: 'ABCDE'[index], correct: text === correct }));
 }
 function bundledQuestionsForTest(testNumber) {
-  if (!isTemelAtmaRoute()) return null;
-  return window.YKS_TEMEL_TESTS?.find((item) => item.test === testNumber)?.questions || null;
+  if (!isTytMathEasyRoute()) return null;
+  return window.YKS_TEMEL_TESTS?.find((item) => item.test === testNumber
+    && (item.topic || TEMEL_ATMA_TOPIC) === app.activeCourseTopic)?.questions || null;
 }
 function questionBankTableMissing(error) {
   return /42P01|PGRST205|relation .* does not exist|could not find the table .* in the schema cache/i.test(error?.code + ' ' + error?.message);
@@ -3135,15 +3143,16 @@ async function startQuestionTest(testNumber) {
   const questions = await questionsForTest(testNumber);
   if (questions === null) return true;
   if (!questions.length) {
-    if (isTemelAtmaRoute()) { showToast('Bu testte şu anda gösterilecek soru yok.'); return true; }
+    if (isTytMathEasyRoute()) { showToast('Bu testte şu anda gösterilecek soru yok.'); return true; }
     return false;
   }
   const exam = app.activeCourseMenu?.exam || app.activeExam || 'YKS';
   const difficulty = app.activeDifficulty || 'Kolay';
   const test = { test: testNumber, questions };
+  clearQuizTimer();
   hideDrawer();
   app.activeTestNumber = testNumber;
-  app.quizSession = { test, questionIndex: 0, answers: Array(test.questions.length).fill(null), saving: false };
+  app.quizSession = { test, questionIndex: 0, answers: Array(test.questions.length).fill(null), saving: false, startedAt: Date.now() };
   app.courseMenuView = 'quiz';
   app.returnToMenuView = 'tests';
   $('#comingView').classList.add('show', 'quiz-mode');
@@ -3160,7 +3169,31 @@ async function startQuestionTest(testNumber) {
   $('#topicTestChoices').hidden = true;
   $('#quizScreen').hidden = false;
   renderQuestionTest();
+  startQuizTimer();
   return true;
+}
+function formatElapsedTime(totalSeconds) {
+  const seconds = Math.max(0, Math.floor(totalSeconds));
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  const remainder = seconds % 60;
+  return hours > 0
+    ? `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(remainder).padStart(2, '0')}`
+    : `${String(minutes).padStart(2, '0')}:${String(remainder).padStart(2, '0')}`;
+}
+function clearQuizTimer() {
+  if (app.quizTimerInterval) clearInterval(app.quizTimerInterval);
+  app.quizTimerInterval = null;
+}
+function updateQuizTimer() {
+  const timer = $('[data-quiz-timer]');
+  if (!timer || !app.quizSession?.startedAt) return;
+  timer.textContent = formatElapsedTime((Date.now() - app.quizSession.startedAt) / 1000);
+}
+function startQuizTimer() {
+  clearQuizTimer();
+  updateQuizTimer();
+  app.quizTimerInterval = setInterval(updateQuizTimer, 1000);
 }
 function renderQuestionTest() {
   const session = app.quizSession;
@@ -3181,7 +3214,9 @@ function renderQuestionTest() {
   const actionButton = questionIndex === session.test.questions.length - 1
     ? `<button class="quiz-nav-button quiz-finish" type="button" data-quiz-finish ${session.saving ? 'disabled' : ''}>${session.saving ? 'Kaydediliyor…' : 'Testi Bitir'} <span aria-hidden="true">✓</span></button>`
     : '<button class="quiz-nav-button quiz-next" type="button" data-quiz-next>Sonraki <span aria-hidden="true">→</span></button>';
-  $('#quizScreen').innerHTML = `<section class="quiz-card" aria-labelledby="quizQuestionText"><div class="quiz-progress-line"><span>TEST ${session.test.test} · SORU ${questionIndex + 1}</span><span>${questionIndex + 1} / ${session.test.questions.length}</span></div><div class="quiz-progress-track" role="progressbar" aria-valuemin="1" aria-valuemax="${session.test.questions.length}" aria-valuenow="${questionIndex + 1}"><i style="width:${((questionIndex + 1) / session.test.questions.length) * 100}%"></i></div><h2 class="quiz-question" id="quizQuestionText">${esc(question.prompt)}</h2><div class="quiz-options" role="group" aria-label="Cevap seçenekleri">${optionsHtml}</div>${feedback}<nav class="quiz-navigation" aria-label="Sorular arası gezinme"><button class="quiz-nav-button quiz-previous" type="button" data-quiz-previous ${previousDisabled}><span aria-hidden="true">←</span> Önceki</button>${actionButton}</nav></section>`;
+  const elapsed = formatElapsedTime((Date.now() - (session.startedAt || Date.now())) / 1000);
+  $('#quizScreen').innerHTML = `<section class="quiz-card" aria-labelledby="quizQuestionText"><div class="quiz-timer-row"><span>GEÇEN SÜRE</span><strong data-quiz-timer>${elapsed}</strong></div><div class="quiz-progress-line"><span>TEST ${session.test.test} · SORU ${questionIndex + 1}</span><span>${questionIndex + 1} / ${session.test.questions.length}</span></div><div class="quiz-progress-track" role="progressbar" aria-valuemin="1" aria-valuemax="${session.test.questions.length}" aria-valuenow="${questionIndex + 1}"><i style="width:${((questionIndex + 1) / session.test.questions.length) * 100}%"></i></div><h2 class="quiz-question" id="quizQuestionText">${esc(question.prompt)}</h2><div class="quiz-options" role="group" aria-label="Cevap seçenekleri">${optionsHtml}</div>${feedback}<nav class="quiz-navigation" aria-label="Sorular arası gezinme"><button class="quiz-nav-button quiz-previous" type="button" data-quiz-previous ${previousDisabled}><span aria-hidden="true">←</span> Önceki</button>${actionButton}</nav></section>`;
+  updateQuizTimer();
 }
 function selectQuizAnswer(index) {
   const session = app.quizSession;
@@ -3231,7 +3266,9 @@ async function finishQuestionTest() {
     else wrong++;
   });
   const blank = session.answers.length - correct - wrong;
-  const result = { completed: true, correct, wrong, blank, completed_at: now() };
+  const durationSeconds = Math.max(0, Math.floor((Date.now() - session.startedAt) / 1000));
+  const result = { completed: true, correct, wrong, blank, duration_seconds: durationSeconds, completed_at: now() };
+  clearQuizTimer();
   let savedTo = 'device';
   try { savedTo = await saveQuestionTestResult(session, result); }
   catch {
@@ -3239,11 +3276,31 @@ async function finishQuestionTest() {
     const difficulty = app.activeDifficulty || 'Kolay';
     saveLocalTestResult(progressTopicKey(exam, app.activeCourseMenu.groupId, app.activeCourseMenu.id, app.activeCourseTopic), difficulty, session.test.test, result);
   }
-  const testNumber = session.test.test;
+  showQuestionTestStatistics(session, result, savedTo);
+}
+function showQuestionTestStatistics(session, result, savedTo) {
   app.quizSession = null;
-  app.activeTestNumber = testNumber;
-  openTopicTests(app.activeDifficulty);
-  showToast(`Test tamamlandı · ${correct} doğru, ${wrong} yanlış, ${blank} boş${savedTo === 'device' ? ' · Bu cihazda kaydedildi' : ''}.`);
+  app.activeTestNumber = null;
+  app.courseMenuView = 'test-stats';
+  app.returnToMenuView = null;
+  $('#comingView').classList.remove('quiz-mode');
+  $('#comingLabel').textContent = `${app.activeCourseMenu?.exam || app.activeExam || 'YKS'} · TEST SONUCU`;
+  $('#comingTitle').textContent = `Test ${session.test.test} tamamlandı`;
+  $('#comingDescription').textContent = 'Test istatistiklerin hazır. Kapatınca test seçimine dönersin.';
+  $('#comingDescription').hidden = false;
+  $('#comingSoon').hidden = true;
+  $('#aboutContent').hidden = true;
+  $('#feedbackForm').hidden = true;
+  $('#courseTopicChoices').hidden = true;
+  $('#courseDifficultyChoices').hidden = true;
+  $('#topicTestChoices').hidden = true;
+  const total = session.test.questions.length;
+  const success = total ? Math.round(result.correct / total * 100) : 0;
+  const minutes = Math.floor(result.duration_seconds / 60);
+  const seconds = result.duration_seconds % 60;
+  const duration = `${minutes} dk ${seconds} sn`;
+  $('#quizScreen').innerHTML = `<section class="quiz-card test-result-card" aria-labelledby="testResultHeading"><p class="test-result-kicker">TEST ${session.test.test} · SONUÇ RAPORU</p><h2 id="testResultHeading">Bu testteki performansın</h2><div class="test-result-grid"><div class="test-result-metric is-highlight"><span>Başarı oranı</span><strong>%${success}</strong></div><div class="test-result-metric"><span>Doğru sayısı</span><strong>${result.correct}</strong></div><div class="test-result-metric"><span>Yanlış sayısı</span><strong>${result.wrong}</strong></div><div class="test-result-metric"><span>Boş sayısı</span><strong>${result.blank}</strong></div><div class="test-result-metric"><span>Geçen süre</span><strong>${duration}</strong></div></div><p class="test-result-note">${savedTo === 'device' ? 'Sonuç bu cihazda kaydedildi.' : 'Sonuç hesabına kaydedildi.'}</p><button class="topic-test-start test-result-close" type="button" data-test-stats-close>Testlere Dön <span aria-hidden="true">→</span></button></section>`;
+  $('#quizScreen').hidden = false;
 }
 function renderExamPanel() {
   const exam = app.activeExam;
@@ -3489,8 +3546,9 @@ function questionRowsForManager(context) {
     && row.difficulty === context.difficulty && Number(row.test_number) === context.testNumber;
   if (app.questionBankAvailable) return app.db.questions.filter(matches).sort((a, b) => a.order_index - b.order_index);
   if (context.exam === 'TYT' && context.course.groupId === 'matematik' && context.course.id === 'matematik'
-    && context.topic === TEMEL_ATMA_TOPIC && context.difficulty === TEMEL_ATMA_DIFFICULTY) {
-    const test = window.YKS_TEMEL_TESTS?.find((item) => item.test === context.testNumber);
+    && context.difficulty === TEMEL_ATMA_DIFFICULTY) {
+    const test = window.YKS_TEMEL_TESTS?.find((item) => item.test === context.testNumber
+      && (item.topic || TEMEL_ATMA_TOPIC) === context.topic);
     return (test?.questions || []).map((question, index) => ({
       id: `bundled-${context.testNumber}-${index + 1}`, order_index: index + 1,
       prompt: question.prompt, answer: question.answer, options: [], is_hidden: false, bundled: true
@@ -3624,6 +3682,11 @@ function normalizeError(error) {
 
 document.addEventListener('click', async (event) => {
   const target = event.target;
+  if (target.closest('[data-test-stats-close]')) {
+    app.activeTestNumber = null;
+    openTopicTests(app.activeDifficulty);
+    return;
+  }
   if (!target.closest('#drawer') && !target.closest('#menuButton')) hideDrawer();
   if (!target.closest('#accountPop') && !target.closest('#accountButton')) $('#accountPop').hidden = true;
   const authButton = target.closest('[data-auth]');
