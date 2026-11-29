@@ -2659,7 +2659,7 @@ const app = {
   activeTestNumber: null, courseMenuView: null, returnToMenuView: null,
   quizSession: null, quizTimerInterval: null, localTestResults: null,
   questionManager: { exam: 'TYT', courseKey: 'matematik:matematik', topic: 'Temel Kavramlar', difficulty: 'Çok Kolay', testNumber: 1 },
-  questionBankLoaded: false, questionBankLoading: false, questionBankAvailable: false, questionBankError: '',
+  questionBankLoaded: false, questionBankLoading: false, questionBankAvailable: false, questionBankError: '', questionBankRequestedKey: '',
   examPanelTimers: {},
   chatLoading: false,
   db: { users: [], feedback: [], announcements: [], audit: [], chatMessages: [], questions: [], settings: { registrations_open: true, maintenance: false, maintenance_message: '' } }
@@ -2729,6 +2729,10 @@ const difficultiesForCourse = (exam, courseId) => (exam === 'TYT' && courseId ==
   ? ['Çok Kolay', ...DIFFICULTIES]
   : DIFFICULTIES;
 const testCountForDifficulty = (exam, courseId, topic, difficulty) => exam === 'TYT'
+  && courseId === 'matematik'
+  && topic === 'Üslü Sayılar'
+  ? 0
+  : exam === 'TYT'
   && courseId === 'matematik'
   && difficulty === TEMEL_ATMA_DIFFICULTY
   ? TEMEL_ATMA_TEST_COUNT
@@ -2936,6 +2940,15 @@ function openDifficultyChoices(topic) {
   $('#courseTopicChoices').hidden = true;
   $('#topicTestChoices').hidden = true;
   const exam = app.activeCourseMenu.exam || app.activeExam || 'YKS';
+  if (testSlotsForTopic(exam, app.activeCourseMenu.id, topic).every((slot) => slot.count === 0)) {
+    $('#comingLabel').textContent = `${exam} · TEST KALDIRILDI`;
+    $('#comingDescription').textContent = 'Üslü Sayılar konusu için soru testleri kaldırıldı.';
+    $('#comingSoon').hidden = true;
+    $('#courseDifficultyChoices').hidden = true;
+    $('#comingView').classList.add('show');
+    $('#comingView').setAttribute('aria-hidden', 'false');
+    return;
+  }
   $('#courseDifficultyChoices').innerHTML = difficultiesForCourse(exam, app.activeCourseMenu.id).map((difficulty) => {
     const label = exam === 'TYT' && app.activeCourseMenu.id === 'matematik' && difficulty === 'Çok Kolay' ? 'Çok Kolay (Temel Atanlar için)' : difficulty;
     return `<button class="course-topic-choice difficulty-choice" type="button" data-topic-difficulty="${difficulty}"><span>${label}</span><span aria-hidden="true">›</span></button>`;
@@ -2947,6 +2960,10 @@ function openDifficultyChoices(topic) {
 function openTopicTests(difficulty) {
   const exam = app.activeCourseMenu?.exam || app.activeExam || 'YKS';
   if (!app.activeCourseMenu || !app.activeCourseTopic || !difficultiesForCourse(exam, app.activeCourseMenu.id).includes(difficulty)) return;
+  if (testCountForDifficulty(exam, app.activeCourseMenu.id, app.activeCourseTopic, difficulty) < 1) {
+    showToast('Üslü Sayılar konusu için soru testleri kaldırıldı.');
+    return;
+  }
   hideDrawer();
   app.activeDifficulty = difficulty;
   app.courseMenuView = 'tests';
@@ -3583,21 +3600,39 @@ function renderAdminQuestionManager() {
 }
 async function loadAdminQuestions() {
   if (!isAdmin() || !app.client || app.questionBankLoading) return;
+  const context = questionManagerContext();
+  if (!context) return;
+  const contextKey = `${context.exam}|${context.course.groupId}|${context.course.id}|${context.topic}|${app.questionManager.difficulty}|${context.testNumber}`;
+  app.questionBankRequestedKey = contextKey;
   app.questionBankLoading = true;
   try {
-    const { data, error } = await app.client.from('question_bank').select('*').order('test_number').order('order_index');
+    const { data, error } = await app.client.from('question_bank').select('*')
+      .eq('exam', context.exam)
+      .eq('group_id', context.course.groupId)
+      .eq('course_id', context.course.id)
+      .eq('topic', context.topic)
+      .eq('difficulty', app.questionManager.difficulty)
+      .eq('test_number', context.testNumber)
+      .order('order_index');
     if (error) throw error;
+    if (app.questionBankRequestedKey !== contextKey) return;
     app.db.questions = data || [];
     app.questionBankAvailable = true;
     app.questionBankError = '';
   } catch (error) {
+    if (app.questionBankRequestedKey !== contextKey) return;
     app.db.questions = [];
     app.questionBankAvailable = false;
     app.questionBankError = error?.message || 'Soru tablosu erişilemiyor.';
   } finally {
-    app.questionBankLoaded = true;
     app.questionBankLoading = false;
-    if (app.adminTab === 'questions' && !$('#adminOverlay').hidden) renderAdmin();
+    if (app.questionBankRequestedKey !== contextKey) {
+      app.questionBankLoaded = false;
+      loadAdminQuestions();
+    } else {
+      app.questionBankLoaded = true;
+      if (app.adminTab === 'questions' && !$('#adminOverlay').hidden) renderAdmin();
+    }
   }
 }
 function renderAdmin() {
@@ -3789,6 +3824,8 @@ document.addEventListener('click', async (event) => {
     if (!isAdmin()) { showToast('Yönetici girişi gerekli.'); return; }
     app.questionBankLoaded = false;
     app.questionBankAvailable = false;
+    app.questionBankRequestedKey = 'pending';
+    app.db.questions = [];
     renderAdmin();
     return;
   }
@@ -3888,6 +3925,10 @@ document.addEventListener('change', async (event) => {
       manager.testNumber = 1;
       questionManagerContext();
     } else if (field === 'testNumber') manager.testNumber = Number(questionFilter.value);
+    app.questionBankLoaded = false;
+    app.questionBankAvailable = false;
+    app.questionBankRequestedKey = 'pending';
+    app.db.questions = [];
     renderAdmin();
     return;
   }
