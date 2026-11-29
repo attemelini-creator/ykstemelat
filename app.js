@@ -3594,9 +3594,10 @@ function renderAdminQuestionManager() {
   }).join('');
   const setupNote = app.questionBankAvailable
     ? '<p class="question-manager-note">Gizlenen soru öğrencilere gösterilmez, admin listesinde kalır. Adminin eklediği sorular silinebilir. Soru metni ve cevabı düzenleyebilir; beş özel şık girersen doğru cevap, cevap alanıyla aynı olmalıdır. Şıklar boş kalırsa sistem cevap türüne göre şık üretir.</p>'
-    : '<p class="question-manager-note">Soru bankası veritabanı henüz hazır değil. Düzenleme, gizleme ve yeni soru ekleme için <strong>admin_questions.sql</strong> dosyasını Supabase SQL Editor’da bir kez çalıştır. Mevcut temel testler burada salt okunur olarak görünür.</p>';
+    : '<p class="question-manager-note">Soru bankası veritabanı henüz hazır değil. Tablo ve admin yetkisi kurulumu için <strong>question_bank_import_setup.txt</strong> dosyasını Supabase SQL Editor’da çalıştır. Soru bankasının büyük SQL dosyalarını çalıştırma; ders dosyalarını bu panelden yükle.</p>';
+  const importBox = `<section class="question-import-box"><strong>Toplu TYT soru bankası aktarımı</strong><p>TYT Matematik dışındaki özgün soru bankası dosyalarından birini seç. Her dosya bir dersi içerir ve 500 soruluk paketlerle aktarılır. Ders dosyalarını sırayla yükle; işlem yarıda kalırsa aynı dosyayı tekrar seçebilirsin, eklenmiş sorular atlanır.</p><label for="questionBankImportFile">Ders soru bankası dosyası<input id="questionBankImportFile" type="file" accept=".txt,.json,application/json" ${app.questionBankAvailable ? '' : 'disabled'}></label><button class="small-btn" type="button" data-question-import ${app.questionBankAvailable ? '' : 'disabled'}>Seçili ders bankasını içe aktar</button><p class="question-import-status" id="questionBankImportStatus" role="status" aria-live="polite">${app.questionBankAvailable ? 'BANKA_TYT_ ile başlayan ders dosyalarından birini seç.' : 'question_bank_import_setup.txt dosyasıyla tablo kurulmalı.'}</p></section>`;
   const addForm = `<form class="admin-form question-add-form" id="questionAddForm"><label>Yeni soru<textarea name="prompt" required minlength="3" maxlength="2000" ${disabled ? 'disabled' : ''} placeholder="Soru metnini yaz"></textarea></label><label>Doğru cevap<input name="answer" required maxlength="300" ${disabled ? 'disabled' : ''} placeholder="Doğru seçeneğin metni"></label>${questionOptionFields([], !app.questionBankAvailable)}<p class="fine">Bu seçimdeki Test ${context.testNumber} soruları: ${rows.length} · Öğrenciye açık: ${shownCount} · Gizli: ${hiddenCount}. Eklediğin soru listenin sonuna eklenir ve testte görünür.</p><button class="submit" type="submit" ${disabled ? 'disabled' : ''}>Bu teste soru ekle <span>→</span></button></form>`;
-  return `<h3>Soru yönetimi</h3>${setupNote}<div class="question-manager-filters"><label>Sınav<select data-question-filter="exam"><option value="TYT" ${context.exam === 'TYT' ? 'selected' : ''}>TYT</option><option value="AYT" ${context.exam === 'AYT' ? 'selected' : ''}>AYT</option><option value="YDT" ${context.exam === 'YDT' ? 'selected' : ''}>YDT</option></select></label><label>Ders<select data-question-filter="course">${courseOptions}</select></label><label>Konu<select data-question-filter="topic">${topicOptions}</select></label><label>Seviye<select data-question-filter="difficulty">${difficultyOptions}</select></label><label>Test<select data-question-filter="testNumber">${testOptions}</select></label><button class="small-btn" type="button" data-question-refresh>Yenile</button></div><div class="question-manager-heading"><strong>${esc(context.exam)} · ${esc(context.course.title)} · ${esc(context.topic)} · ${esc(context.difficulty)} · Test ${context.testNumber}</strong><span>${shownCount} açık / ${hiddenCount} gizli · ${rows.length} soru</span></div>${addForm}<div id="questionManagerRows">${cards || '<p class="question-manager-empty">Bu testte henüz soru yok. Yukarıdaki formdan soru ekleyebilirsin.</p>'}</div>`;
+  return `<h3>Soru yönetimi</h3>${setupNote}${importBox}<div class="question-manager-filters"><label>Sınav<select data-question-filter="exam"><option value="TYT" ${context.exam === 'TYT' ? 'selected' : ''}>TYT</option><option value="AYT" ${context.exam === 'AYT' ? 'selected' : ''}>AYT</option><option value="YDT" ${context.exam === 'YDT' ? 'selected' : ''}>YDT</option></select></label><label>Ders<select data-question-filter="course">${courseOptions}</select></label><label>Konu<select data-question-filter="topic">${topicOptions}</select></label><label>Seviye<select data-question-filter="difficulty">${difficultyOptions}</select></label><label>Test<select data-question-filter="testNumber">${testOptions}</select></label><button class="small-btn" type="button" data-question-refresh>Yenile</button></div><div class="question-manager-heading"><strong>${esc(context.exam)} · ${esc(context.course.title)} · ${esc(context.topic)} · ${esc(context.difficulty)} · Test ${context.testNumber}</strong><span>${shownCount} açık / ${hiddenCount} gizli · ${rows.length} soru</span></div>${addForm}<div id="questionManagerRows">${cards || '<p class="question-manager-empty">Bu testte henüz soru yok. Yukarıdaki formdan soru ekleyebilirsin.</p>'}</div>`;
 }
 async function loadAdminQuestions() {
   if (!isAdmin() || !app.client || app.questionBankLoading) return;
@@ -3633,6 +3634,85 @@ async function loadAdminQuestions() {
       app.questionBankLoaded = true;
       if (app.adminTab === 'questions' && !$('#adminOverlay').hidden) renderAdmin();
     }
+  }
+}
+async function importTytQuestionBank() {
+  const fileInput = $('#questionBankImportFile');
+  const status = $('#questionBankImportStatus');
+  const button = $('[data-question-import]');
+  const file = fileInput?.files?.[0];
+  if (!isAdmin() || !app.client || !app.questionBankAvailable) {
+    showToast('Aktarım için admin girişi ve kurulu question_bank tablosu gerekli.');
+    return;
+  }
+  if (!file) { showToast('Önce TYT soru bankası .txt dosyasını seç.'); return; }
+  button.disabled = true;
+  if (status) status.textContent = 'Dosya okunuyor ve kapsam kontrol ediliyor…';
+  try {
+    const records = JSON.parse((await file.text()).replace(/^\uFEFF/, ''));
+    if (!Array.isArray(records)) throw new Error('Dosyanın en üst düzeyinde soru listesi bulunamadı.');
+    const validCourseTopics = new Map(EXAM_GROUPS.TYT.flatMap((group) => group.subjects
+      .filter((course) => !(group.id === 'matematik' && course.id === 'matematik'))
+      .map((course) => [`${group.id}|${course.id}`, course.topics])));
+    const selectedCourseKeys = new Set(records.map((row) => `${row.group_id}|${row.course_id}`));
+    if (!selectedCourseKeys.size || [...selectedCourseKeys].some((key) => !validCourseTopics.has(key))) {
+      throw new Error('Dosyada TYT Matematik dışı geçerli bir ders bulunamadı.');
+    }
+    const validScopes = new Set([...selectedCourseKeys].flatMap((key) =>
+      validCourseTopics.get(key).map((topic) => `${key}|${topic}`)));
+    const expectedCount = validScopes.size * DIFFICULTIES.length * TESTS_PER_DIFFICULTY * 10;
+    if (records.length !== expectedCount) throw new Error(`Dosyada ${records.length} soru var; ${expectedCount} bekleniyordu.`);
+    const seen = new Set();
+    const payload = records.map((row, index) => {
+      const scope = `${row.group_id}|${row.course_id}|${row.topic}`;
+      const key = `${row.exam}|${scope}|${row.difficulty}|${row.test_number}|${row.order_index}`;
+      if (row.exam !== 'TYT' || !validCourseTopics.has(`${row.group_id}|${row.course_id}`) || !validScopes.has(scope)) throw new Error(`Kayıt ${index + 1}: TYT kapsamı dışında ders/konu bulundu.`);
+      if (!DIFFICULTIES.includes(row.difficulty) || !Number.isInteger(row.test_number) || row.test_number < 1 || row.test_number > TESTS_PER_DIFFICULTY
+        || !Number.isInteger(row.order_index) || row.order_index < 1 || row.order_index > 10) throw new Error(`Kayıt ${index + 1}: seviye/test/soru numarası geçersiz.`);
+      if (seen.has(key)) throw new Error(`Kayıt ${index + 1}: aynı testte yinelenen soru sırası var.`);
+      seen.add(key);
+      if (typeof row.prompt !== 'string' || row.prompt.length < 3 || row.prompt.length > 2000
+        || typeof row.answer !== 'string' || !row.answer || row.answer.length > 300
+        || !Array.isArray(row.options) || row.options.length !== 5
+        || row.options.some((option) => typeof option !== 'string' || !option)
+        || new Set(row.options).size !== 5 || !row.options.includes(row.answer)) throw new Error(`Kayıt ${index + 1}: soru metni veya beş şıkkı geçersiz.`);
+      return {
+        exam: 'TYT', group_id: row.group_id, course_id: row.course_id, topic: row.topic,
+        difficulty: row.difficulty, test_number: row.test_number, order_index: row.order_index,
+        prompt: row.prompt, answer: row.answer, options: row.options, is_hidden: false, created_by: app.user.id
+      };
+    });
+    if (seen.size !== expectedCount) throw new Error('Dosyada bazı soru sıraları eksik veya yinelenmiş.');
+
+    const batchSize = 500;
+    let completed = 0;
+    for (let offset = 0; offset < payload.length; offset += batchSize) {
+      const batch = payload.slice(offset, offset + batchSize);
+      const { error } = await app.client.from('question_bank').upsert(batch, {
+        onConflict: 'exam,group_id,course_id,topic,difficulty,test_number,order_index',
+        ignoreDuplicates: true
+      });
+      if (error) throw new Error(`Soru ${offset + 1}–${offset + batch.length} aktarılırken: ${error.message}`);
+      completed += batch.length;
+      if (status) status.textContent = `${completed.toLocaleString('tr-TR')} / ${payload.length.toLocaleString('tr-TR')} soru aktarıldı…`;
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+    }
+
+    app.questionBankLoaded = false;
+    app.questionBankAvailable = false;
+    app.questionBankRequestedKey = 'pending';
+    app.db.questions = [];
+    await loadAdminQuestions();
+    const refreshedStatus = $('#questionBankImportStatus');
+    if (refreshedStatus) refreshedStatus.textContent = `${payload.length.toLocaleString('tr-TR')} soru tamamlandı. Dosyayı yeniden çalıştırmak mevcut kayıtları çoğaltmaz.`;
+    showToast('TYT soru bankası aktarımı tamamlandı.');
+  } catch (error) {
+    const currentStatus = $('#questionBankImportStatus');
+    if (currentStatus) currentStatus.textContent = `${error.message} Dosyayı yeniden seçerek aktarımı sürdürebilirsin; eklenmiş sorular korunur.`;
+    showToast('Aktarım tamamlanamadı. Hata ayrıntısı soru yönetiminde görünüyor.');
+  } finally {
+    const currentButton = $('[data-question-import]');
+    if (currentButton) currentButton.disabled = !app.questionBankAvailable;
   }
 }
 function renderAdmin() {
@@ -3827,6 +3907,10 @@ document.addEventListener('click', async (event) => {
     app.questionBankRequestedKey = 'pending';
     app.db.questions = [];
     renderAdmin();
+    return;
+  }
+  if (target.closest('[data-question-import]')) {
+    await importTytQuestionBank();
     return;
   }
   const questionVisibility = target.closest('[data-question-toggle]');
