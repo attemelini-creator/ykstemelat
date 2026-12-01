@@ -2669,27 +2669,36 @@ const app = {
 
 const legal = {
   kvkk: { title: 'KVKK Aydınlatma Metni', html: `
-    <p><strong>Son güncelleme:</strong> 27 Kasım 2026</p>
-    <p><strong>Veri sorumlusu:</strong> Hizmet adı YKS Temelini At'tır. Veri sorumlusu, bu hizmeti işleten gerçek kişi veya tüzel kişidir: <strong>[İŞLETMECİNİN GERÇEK ADI SOYADI / TİCARET UNVANI]</strong>. KVKK başvuruları için e-posta: <strong>[KVKK BAŞVURU E-POSTASI]</strong>; posta adresi: <strong>[POSTA ADRESİ]</strong>.</p>
-    <h3>İşlenen veriler ve amaçlar</h3>
+    <p><strong>Son güncelleme:</strong> 1 Aralık 2026</p>
+    <h3>1. Veri sorumlusu</h3>
+    <p>6698 sayılı Kişisel Verilerin Korunması Kanunu (“KVKK”) kapsamında veri sorumlusu, YKS Temel At platformunu işleten Yiğit'tir. KVKK kapsamındaki başvurularınızı <strong>attemelini@gmail.com</strong> adresine iletebilirsiniz.</p>
+    <h3>2. İşlenen kişisel veriler ve işleme amaçları</h3>
     <ul>
-      <li><strong>Kimlik ve hesap bilgileri:</strong> ad, soyad, kullanıcı adı, e-posta ve kimlik doğrulama bilgileri; hesap açma, oturum açma, hesabı yönetme ve hizmeti sunma amacıyla işlenir. Şifre uygulamanın profil tablosuna yazılmaz; Supabase Auth kimlik doğrulama hizmetine iletilir.</li>
-      <li><strong>Profil ve eğitim ilerlemesi:</strong> avatar tercihi, ders/konu ilerlemesi ve test sonuçları; profili göstermek ve ilerleme yüzdesini hesaplamak amacıyla işlenir.</li>
-      <li><strong>Görüş ve destek kayıtları:</strong> kategori, konu, mesaj, kullanıcı adı ve yalnızca paylaşılırsa yanıt e-postası; başvuruyu incelemek ve yanıtlamak amacıyla işlenir.</li>
-      <li><strong>Tercih ve işlem kayıtları:</strong> aydınlatmanın okunduğu, kullanım koşullarının kabul edildiği ve isteğe bağlı kampanya tercihi ile bunların sürüm/zaman bilgileri; tercihleri kaydetmek ve güvenliği sağlamak amacıyla işlenir.</li>
-      <li><strong>Güvenlik ve işlem kayıtları:</strong> hesap durumu, işlem türü ve zaman damgaları gibi uygulama kayıtları; hesap güvenliği, kötüye kullanımın önlenmesi ve gerektiğinde hakların korunması amacıyla işlenebilir.</li>
+      <li><strong>Kimlik ve hesap verileri:</strong> ad, soyad, kullanıcı adı ve e-posta adresi; hesabın oluşturulması ve yönetilmesi, oturum açılması ve platform hizmetlerinin sunulması için işlenir.</li>
+      <li><strong>Kimlik doğrulama verileri:</strong> oturum ve hesap doğrulama bilgileri; hesabın güvenli biçimde kullanılabilmesi için işlenir. Şifreler uygulamanın profil kaydında tutulmaz; kimlik doğrulama Supabase Auth altyapısı üzerinden yürütülür.</li>
+      <li><strong>Profil ve eğitim verileri:</strong> seçilen avatar, ders ve konu ilerlemesi ile test cevapları ve sonuçları; profilin gösterilmesi, çalışma ilerlemesinin kaydedilmesi ve sonuçların hesaplanması için işlenir.</li>
+      <li><strong>Görüş ve destek verileri:</strong> bildirim kategorisi, konu, mesaj, kullanıcı adı ve yalnızca kullanıcı tarafından paylaşılırsa yanıt e-posta adresi; talep ve bildirimlerin incelenmesi, yanıtlanması ve sonuçlandırılması için işlenir.</li>
+      <li><strong>Tercih ve işlem verileri:</strong> aydınlatma metninin okunması, kullanım koşullarının kabulü ve varsa isteğe bağlı ileti tercihleri ile bunlara ilişkin sürüm ve zaman bilgileri; tercihlerin kaydedilmesi ve gerektiğinde ispatlanması için işlenir.</li>
+      <li><strong>İşlem güvenliği verileri:</strong> hesap durumu, uygulamada yapılan ilgili işlemler ve zaman bilgileri ile altyapı sağlayıcılarının oluşturabileceği teknik kayıtlar; bilgi güvenliğinin sağlanması, kötüye kullanımın önlenmesi ve hukuki taleplerin ele alınması için işlenebilir.</li>
     </ul>
-    <h3>Hukuki sebepler</h3>
-    <p>Hesap oluşturma, kimlik doğrulama, profil ve çalışma ilerlemesi hizmetlerinin sunulması için gerekli veriler 6698 sayılı Kanun'un 5/2-c maddesindeki sözleşmenin kurulması veya ifası için gerekli olma şartına dayanabilir. Güvenlik, kötüye kullanımın önlenmesi ve destek taleplerinin yürütülmesi için gerekli veriler, temel hak ve özgürlüklere zarar vermemek kaydıyla 5/2-f maddesindeki meşru menfaat şartına dayanabilir. Bir hukuki yükümlülüğün yerine getirilmesi veya bir hakkın tesisi, kullanılması ya da korunması gereken durumlarda ilgili kanuni şart uygulanır. Kampanya iletileri için tercih tamamen isteğe bağlıdır; açık rıza gerektiren bir iletişim yapılırsa bu rıza ayrı alınır ve geri alınabilir.</p>
-    <h3>Toplama yöntemi ve alıcılar</h3>
-    <p>Veriler kayıt, giriş, profil ve görüş formları ile uygulama kullanımı sırasında elektronik ortamda elde edilir. Hesap ve veritabanı hizmeti Supabase altyapısı üzerinden sağlanır; yetkili site yöneticileri hesap ve destek işlemleri için gerekli kayıtlara erişebilir. Supabase proje bölgesi: <strong>[SUPABASE PROJECT SETTINGS'TE GÖRÜNEN GERÇEK BÖLGE/ÜLKE]</strong>. Kanunen yetkili kamu kurumlarına, yalnızca yasal zorunluluk bulunduğunda aktarım yapılabilir.</p>
-    <p>Proje bölgesi Türkiye dışındaysa, aktarılabilecek veri kategorileri, ülke, alıcı ve 6698 sayılı Kanun'un güncel 9. maddesine uygun aktarım mekanizması işletmeci tarafından belirlenip burada açıkça yazılmalıdır: <strong>[YURT DIŞI AKTARIM VARSA ÜLKE VE UYGULANAN MEKANİZMA; YOKSA AKTARIM YAPILMADIĞI]</strong>. Bu bilgiler Supabase proje ayarları ve hizmet sözleşmeleri kontrol edilerek tamamlanmalıdır.</p>
-    <h3>Saklama süresi</h3>
-    <p>Veriler, hesabın ve ilgili hizmetin yürütülmesi için gerekli süre boyunca ve uygulanabilir yasal saklama süreleriyle sınırlı olarak tutulur; işleme amacı ve saklama zorunluluğu sona erdiğinde silinir, yok edilir veya anonim hâle getirilir. Hesap kapanışından sonraki kesin saklama süreleri ve silme takvimi işletmecinin saklama-imha politikasıyla belirlenmelidir: <strong>[HESAP, DESTEK VE GÜVENLİK KAYITLARI İÇİN SÜRELER]</strong>.</p>
-    <h3>Kanun kapsamındaki haklarınız</h3>
-    <p>6698 sayılı Kanun'un 11. maddesi uyarınca kişisel verilerinizin işlenip işlenmediğini öğrenebilir; işlenmişse bilgi talep edebilir; işleme amacını ve amaca uygun kullanımı öğrenebilir; verilerin aktarıldığı yurt içi veya yurt dışındaki alıcıları öğrenebilir; eksik/yanlış verilerin düzeltilmesini ve kanuni şartları varsa silinmesini veya yok edilmesini isteyebilir; bu işlemlerin alıcılara bildirilmesini talep edebilir; münhasıran otomatik analiz sonucuna itiraz edebilir ve kanuna aykırı işleme nedeniyle zararınız varsa giderilmesini talep edebilirsiniz.</p>
-    <p>Başvurularınızı kimliğinizi doğrulayabilecek bilgilerle <strong>[KVKK BAŞVURU E-POSTASI]</strong> adresine veya yukarıdaki posta adresine, Veri Sorumlusuna Başvuru Usul ve Esasları'na uygun şekilde iletebilirsiniz. Başvurular veri sorumlusu tarafından yasal süresi içinde sonuçlandırılır. Başvuru sonucu yetersiz kalırsa veya süresinde yanıt verilmezse, kanunda öngörülen usulle Kişisel Verileri Koruma Kuruluna şikâyet hakkınız saklıdır.</p>
-    <p class="legal-note"><strong>Yayına almadan önce tamamlanması gereken bilgiler:</strong> işletmecinin yasal kimliği ve iletişim adresleri, Supabase veri bölgesi ve varsa yurt dışı aktarım mekanizması, ayrıca gerçek saklama süreleri.</p>
+    <p>Bu veriler ayrıca teknik sorunların giderilmesi, hizmetin işletilmesi ve geliştirilmesi, kullanıcı taleplerinin yanıtlanması ve mevzuattan doğan yükümlülüklerin yerine getirilmesi amaçlarıyla, ilgili veri ve amaçla sınırlı olarak kullanılabilir.</p>
+    <h3>3. Kişisel verilerin aktarılması</h3>
+    <p>Hesap, kimlik doğrulama ve veritabanı hizmetleri Supabase altyapısı kullanılarak sağlanmaktadır. Bu nedenle hizmetin sunulması için gerekli hesap, profil, eğitim ilerlemesi ve destek verileri, altyapının işletilmesi amacıyla Supabase ve hizmetin çalışması için görev alan teknik hizmet sağlayıcıları tarafından işlenebilir. Yetkili site yöneticileri de yönetim ve destek görevleri kapsamında gerekli kayıtlara erişebilir. Mevzuattan doğan bir zorunluluk bulunması hâlinde gerekli bilgiler yetkili kamu kurum ve kuruluşlarına aktarılabilir.</p>
+    <p>Teknik hizmet sağlayıcılarının sunucu veya destek altyapısının yurt dışında bulunması hâlinde kişisel veriler yurt dışına aktarılabilir. Böyle bir aktarım, aktarımın gerçekleştiği ülke ve kullanılan hizmet altyapısı dikkate alınarak KVKK'nın 9. maddesindeki yeterlilik kararı, uygun güvence veya kanunda belirtilen arızi aktarım şartlarından biri sağlandığında yapılır. Aktarımın kapsamı, hizmetin fiilî veri bölgesi ve hizmet sağlayıcıyla kurulan ilişkinin koşullarıyla sınırlıdır.</p>
+    <h3>4. Toplama yöntemi ve hukuki sebepler</h3>
+    <p>Kişisel verileriniz; kayıt, giriş, profil ve görüş/destek formlarını doldurmanız, platformu kullanmanız ve hesap işlemlerinin yürütülmesi sırasında elektronik ortamda, tamamen veya kısmen otomatik yöntemlerle toplanır. Altyapı sağlayıcılarının hizmet güvenliği için oluşturduğu teknik kayıtlar da bu kapsamda elde edilebilir.</p>
+    <ul>
+      <li>Hesap oluşturma, kimlik doğrulama, profil ve eğitim ilerlemesi hizmetleri için gerekli veriler, KVKK'nın 5. maddesinin 2. fıkrasının (c) bendi uyarınca sözleşmenin kurulması veya ifasıyla doğrudan ilgili ve gerekli olması hukuki sebebine dayanır.</li>
+      <li>Bilgi güvenliği, kötüye kullanımın önlenmesi, teknik sorunların giderilmesi ve destek taleplerinin yürütülmesi için gerekli veriler, temel hak ve özgürlüklerinize zarar vermemek kaydıyla KVKK'nın 5. maddesinin 2. fıkrasının (f) bendindeki meşru menfaat hukuki sebebine dayanabilir.</li>
+      <li>Kanuni yükümlülüklerin yerine getirilmesi için gerekli veriler KVKK'nın 5. maddesinin 2. fıkrasının (ç) bendi; bir hakkın tesisi, kullanılması veya korunması için gerekli veriler aynı fıkranın (e) bendi kapsamında işlenebilir.</li>
+      <li>İsteğe bağlı tanıtım veya kampanya iletişimi yapılması hâlinde, gerekli olduğu ölçüde ayrıca ve özgür iradeyle alınan açık rızaya dayanılır. Bu tercih, platformun temel hizmetlerinden yararlanma şartı değildir.</li>
+    </ul>
+    <h3>5. Saklama süresi</h3>
+    <p>Kişisel veriler, hesabın ve ilgili hizmetlerin yürütülmesi için gerekli olduğu süre boyunca; ayrıca ilgili mevzuatta öngörülen zamanaşımı ve saklama yükümlülükleriyle sınırlı olarak saklanır. İşleme amacı ve saklama yükümlülüğü sona erdiğinde veriler silinir, yok edilir veya anonim hâle getirilir. Hesap ve destek kayıtları bakımından saklama süresi, verinin türü ve ilgili hukuki yükümlülüklere göre belirlenir.</p>
+    <h3>6. KVKK kapsamındaki haklarınız</h3>
+    <p>KVKK'nın 11. maddesi uyarınca veri sorumlusuna başvurarak kişisel verilerinizin işlenip işlenmediğini öğrenebilir, işlenmişse bilgi talep edebilir, işleme amacını ve amaca uygun kullanılıp kullanılmadığını öğrenebilir, yurt içinde veya yurt dışında aktarıldığı üçüncü kişileri öğrenebilir, eksik veya yanlış işlenmiş verilerin düzeltilmesini ve kanuni şartlar oluştuğunda silinmesini ya da yok edilmesini isteyebilir, bu işlemlerin verilerin aktarıldığı üçüncü kişilere bildirilmesini talep edebilir, münhasıran otomatik sistemlerle analiz edilmesi nedeniyle aleyhinize bir sonuç doğmasına itiraz edebilir ve kanuna aykırı işleme sebebiyle zarara uğramanız hâlinde zararın giderilmesini talep edebilirsiniz.</p>
+    <h3>7. Başvuru ve iletişim</h3>
+    <p>Haklarınıza ilişkin taleplerinizi kimliğinizi doğrulamaya elverişli bilgilerle birlikte, platform hesabınızda kayıtlı e-posta adresinden <strong>attemelini@gmail.com</strong> adresine iletebilirsiniz. Başvurularınız, talebin niteliğine göre en kısa sürede ve en geç otuz gün içinde sonuçlandırılır. Başvurular kural olarak ücretsizdir; işlemin ayrıca bir maliyet gerektirmesi hâlinde Kurul tarafından belirlenen ücret alınabilir. Başvurunuzun reddedilmesi, verilen yanıtı yetersiz bulmanız veya süresinde yanıt verilmemesi hâlinde, KVKK'da belirtilen süre ve usulle Kişisel Verileri Koruma Kuruluna şikâyette bulunabilirsiniz.</p>
   ` },
   terms: { title: 'Kullanım Koşulları', html: `
     <p><strong>Son güncelleme:</strong> 27 Kasım 2026</p>
@@ -2711,14 +2720,24 @@ const legal = {
   ` },
   privacy: { title: 'Gizlilik ve Çerez Politikası', html: `
     <p><strong>Son güncelleme:</strong> 27 Kasım 2026</p>
-    <p>YKS Temelini At, hesap, profil, ders ilerlemesi ve destek verilerini KVKK Aydınlatma Metni'nde açıklanan amaçlarla işler. Veri sorumlusunun yasal kimliği, iletişim adresi, saklama süreleri ve Supabase proje bölgesi o metindeki işletmeci alanları tamamlanarak belirtilmelidir.</p>
+    <p>YKS Temel At; hesap, profil, ders ilerlemesi ve destek verilerini KVKK Aydınlatma Metni'nde açıklanan amaçlarla işler. İşlenen veriler, aktarım, saklama ve ilgili kişi hakları hakkında ayrıntılar için KVKK Aydınlatma Metni'ni inceleyebilirsiniz.</p>
     <h3>Oturum bilgisi ve tarayıcı depolaması</h3>
     <p>Supabase JavaScript istemcisi, oturumun hatırlanması ve yenilenmesi için oturum belirteçlerini varsayılan olarak tarayıcının yerel depolama alanında (localStorage) tutar. Bu, bu uygulama kodunda kullanılan yöntemdir; yerel depolama çerez değildir. Oturumu kapatman veya tarayıcı verilerini temizlemen kayıtlı oturumu kaldırabilir.</p>
     <h3>Çerezler ve ölçüm araçları</h3>
     <p>Mevcut uygulama kodunda reklam/analitik çerezi, reklam pikseli veya ziyaretçi takip aracı bulunmuyor. Barındırma sağlayıcısının teknik erişim kayıtları veya eklediği zorunlu çerezler bu koddan belirlenemediği için, site yayına alınmadan önce kullanılan hosting ve alan adı hizmetlerinin çerez/erişim kayıtları ayrıca kontrol edilmelidir. İleride zorunlu olmayan analitik veya reklam teknolojisi eklenirse, gerekli aydınlatma ve tercih mekanizması kurulmadan etkinleştirilmemelidir.</p>
     <h3>Güvenlik ve başvurular</h3>
-    <p>Verilere yalnızca hizmetin yürütülmesi için yetkili kişilerin erişmesi amaçlanır. Verileriniz, alıcılar, saklama, yurt dışına aktarım ve haklarınız hakkındaki ayrıntılar için <strong>KVKK Aydınlatma Metni</strong>'ni incele. Başvuru e-postası: <strong>[KVKK BAŞVURU E-POSTASI]</strong>.</p>
-    <p class="legal-note">Bu politika, KVKK Aydınlatma Metni'nin yerine geçmez. İşletmeci, hosting ve veri bölgesi bilgileri netleştirildiğinde metinleri güncellemelidir.</p>
+    <p>Verilere yalnızca hizmetin yürütülmesi için yetkili kişilerin erişmesi amaçlanır. Verileriniz, alıcılar, saklama, yurt dışına aktarım ve haklarınız hakkındaki ayrıntılar için <strong>KVKK Aydınlatma Metni</strong>'ni inceleyin. Başvuru e-postası: <strong>attemelini@gmail.com</strong>.</p>
+    <p class="legal-note">Bu politika, KVKK Aydınlatma Metni'ni tamamlar; kişisel verilerin işlenmesine ilişkin ayrıntılarda KVKK Aydınlatma Metni esas alınır.</p>
+  ` },
+  marketingConsent: { title: 'Tanıtım ve Kampanya İletileri Açık Rıza Metni', html: `
+    <p><strong>Son güncelleme:</strong> 1 Aralık 2026</p>
+    <p>Bu metin, YKS Temel At tarafından e-posta ile tanıtım ve kampanya iletileri gönderilmesi için verdiğiniz isteğe bağlı açık rızayı açıklar. Bu açık rıza, KVKK Aydınlatma Metni'nden ayrı olarak sunulur.</p>
+    <h3>İşlenecek veriler ve amaç</h3>
+    <p>E-posta adresiniz ve kampanya iletişimi tercihiniz, YKS Temel At'a ait tanıtım, kampanya ve bu kapsamdaki duyuruların e-posta ile gönderilmesi amacıyla işlenir. Rıza tercihiniz ve rıza verdiğiniz tarih/sürüm bilgisi, tercihinizi kaydetmek ve gerektiğinde doğrulamak amacıyla tutulur.</p>
+    <h3>Tercihiniz ve rızayı geri alma</h3>
+    <p>Bu rıza isteğe bağlıdır. Onay kutusunu boş bırakmanız hesabınızı oluşturmanızı veya platformun temel hizmetlerinden yararlanmanızı etkilemez; onay vermediğiniz sürece bu kapsamda tanıtım ve kampanya e-postası gönderilmez.</p>
+    <p>Rızanızı dilediğiniz zaman <strong>attemelini@gmail.com</strong> adresine e-posta göndererek geri alabilirsiniz. Geri alma bildiriminizden sonra bu rızaya dayalı yeni tanıtım ve kampanya iletileri gönderilmez. Geri alma, önceki işlemenin hukuka uygunluğunu etkilemez.</p>
+    <p>Kişisel verilerinizin işlenmesi, alıcılar ve diğer haklarınız hakkında ayrıntı için <strong>KVKK Aydınlatma Metni</strong>'ni inceleyebilirsiniz.</p>
   ` }
 };
 
@@ -4281,11 +4300,12 @@ document.addEventListener('submit', async (event) => {
         first_name: String(data.get('firstName')).trim(),
         last_name: String(data.get('lastName')).trim(),
         privacy_notice_acknowledged_at: data.has('noticeAcknowledged') ? acceptedAt : null,
-        privacy_notice_version: '2026-11-27',
+        privacy_notice_version: '2026-12-01',
         terms_accepted_at: data.has('termsAccepted') ? acceptedAt : null,
         terms_version: '2026-11-27',
         marketing_consent: marketingConsent,
-        marketing_consent_at: marketingConsent ? acceptedAt : null
+        marketing_consent_at: marketingConsent ? acceptedAt : null,
+        marketing_consent_version: marketingConsent ? '2026-12-01' : null
       } } });
       if (error) throw error;
       form.reset();
