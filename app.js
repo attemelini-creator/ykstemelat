@@ -2661,6 +2661,7 @@ const app = {
   questionManager: { exam: 'TYT', courseKey: 'matematik:matematik', topic: 'Temel Kavramlar', difficulty: 'Çok Kolay', testNumber: 1 },
   questionBankLoaded: false, questionBankLoading: false, questionBankAvailable: false, questionBankError: '', questionBankRequestedKey: '',
   questionFiles: [], questionFilesLoaded: false, questionFilesLoading: false, questionFilesAvailable: false, questionFilesError: '',
+  legacyQuestionGroups: [], legacyQuestionGroupsError: '',
   examPanelTimers: {},
   chatLoading: false,
   db: { users: [], feedback: [], announcements: [], audit: [], chatMessages: [], questions: [], settings: { registrations_open: true, maintenance: false, maintenance_message: '' } }
@@ -3582,28 +3583,68 @@ function questionFileCourseTitle(file) {
   const course = group?.subjects.find((item) => item.id === file.course_id);
   return course ? `${group.title} · ${course.title}` : 'TYT dersi';
 }
+function exactQuestionTime(value) {
+  return value ? new Intl.DateTimeFormat('tr-TR', { dateStyle: 'medium', timeStyle: 'medium' }).format(new Date(value)) : 'Zaman bilgisi yok';
+}
 function renderAdminQuestionFiles() {
   if (!app.questionFilesLoaded && !app.questionFilesLoading) loadAdminQuestionFiles();
   const rows = app.questionFiles.map((file) => `<article class="question-file-row"><div class="question-file-info"><strong>${esc(file.file_name)}</strong><small>${esc(questionFileCourseTitle(file))} · ${(Number(file.question_count) || 0).toLocaleString('tr-TR')} soru · ${date(file.created_at)}</small><small class="question-file-status">${file.status === 'completed' ? 'Aktarım tamamlandı' : file.status === 'partial' ? 'Aktarım yarıda kaldı' : 'Aktarım sürüyor'}</small></div><button class="small-btn danger" type="button" data-question-file-delete="${esc(file.id)}" ${app.questionFilesAvailable ? '' : 'disabled'}>Dosyayı ve sorularını sil</button></article>`).join('');
+  const legacyRows = app.legacyQuestionGroups.map((group) => `<article class="question-file-row"><div class="question-file-info"><strong>${esc(questionFileCourseTitle(group))} · eski yükleme grubu</strong><small>${group.question_ids.length.toLocaleString('tr-TR')} soru · ${esc(exactQuestionTime(group.created_at))}</small><small class="question-file-status">Dosya adı eski sistemde saklanmamış</small></div><button class="small-btn danger" type="button" data-legacy-question-delete="${esc(group.id)}">Bu grubu sil</button></article>`).join('');
   let body;
   if (app.questionFilesLoading || !app.questionFilesLoaded) body = '<p class="question-file-empty">Dosyalar yükleniyor…</p>';
   else if (!app.questionFilesAvailable) body = `<p class="question-file-empty">Dosya kayıt tablosu hazır değil. Bu alanı etkinleştirmek için <strong>question_bank_files_setup.sql</strong> dosyasını Supabase SQL Editor’da bir kez çalıştır. ${esc(app.questionFilesError || '')}</p>`;
-  else body = rows || '<p class="question-file-empty">Henüz bu sürümle kaydedilmiş soru dosyası yok. Önceden yüklenen soruların dosya adı saklanmadığından eski yüklemeler burada listelenmez.</p>';
-  return `<section class="question-files-box"><div class="question-files-heading"><strong>Eklenen Soru Dosyaları</strong><button class="small-btn" type="button" data-question-files-refresh>Yenile</button></div><p>Bir dosyayı sildiğinde yalnızca o dosyayla ilişkilendirilmiş soru kayıtları silinir.</p><div class="question-file-list">${body}</div></section>`;
+  else body = rows || '<p class="question-file-empty">Henüz bu sürümle kaydedilmiş dosya yok.</p>';
+  const legacyBody = app.questionFilesLoading || !app.questionFilesLoaded
+    ? ''
+    : app.legacyQuestionGroupsError
+      ? `<p class="question-file-empty">Eski yüklemeler okunamadı: ${esc(app.legacyQuestionGroupsError)}</p>`
+      : legacyRows || '<p class="question-file-empty">Dosya adı kaydedilmemiş eski soru grubu yok.</p>';
+  const legacySection = app.questionFilesAvailable
+    ? `<div class="question-legacy-list"><strong>Eski yüklemeler</strong><p>Önceki sürüm dosya adını saklamadığı için bunlar ders, kayıt zamanı ve soru sayısıyla gösterilir. Emin olduğun hatalı grubu silebilirsin.</p>${legacyBody}</div>`
+    : '';
+  return `<section class="question-files-box"><div class="question-files-heading"><strong>Eklenen Soru Dosyaları</strong><button class="small-btn" type="button" data-question-files-refresh>Yenile</button></div><p>Yeni dosyaları dosya adıyla görebilir ve dosyaya bağlı sorularla birlikte silebilirsin.</p><div class="question-file-list">${body}</div>${legacySection}</section>`;
 }
 async function loadAdminQuestionFiles() {
   if (!isAdmin() || !app.client || app.questionFilesLoading) return;
   app.questionFilesLoading = true;
+  app.questionFilesAvailable = false;
+  app.questionFilesError = '';
   try {
     const { data, error } = await app.client.from('question_bank_imports').select('id,exam,group_id,course_id,file_name,question_count,status,created_at').order('created_at', { ascending: false });
     if (error) throw error;
     app.questionFiles = data || [];
     app.questionFilesAvailable = true;
     app.questionFilesError = '';
+    const legacyRows = [];
+    for (let offset = 0; ; offset += 1000) {
+      const { data: page, error: legacyError } = await app.client.from('question_bank')
+        .select('id,exam,group_id,course_id,created_at')
+        .eq('exam', 'TYT').eq('created_by', app.user.id).is('import_id', null)
+        .order('created_at', { ascending: false }).order('id', { ascending: true }).range(offset, offset + 999);
+      if (legacyError) throw legacyError;
+      legacyRows.push(...(page || []));
+      if (!page || page.length < 1000) break;
+    }
+    const groups = new Map();
+    legacyRows.forEach((row) => {
+      const timeKey = row.created_at || `unknown-${row.id}`;
+      const id = [row.exam, row.group_id, row.course_id, timeKey].join('|');
+      if (!groups.has(id)) groups.set(id, {
+        id, exam: row.exam, group_id: row.group_id, course_id: row.course_id,
+        created_at: row.created_at, question_ids: []
+      });
+      groups.get(id).question_ids.push(row.id);
+    });
+    app.legacyQuestionGroups = [...groups.values()];
+    app.legacyQuestionGroupsError = '';
   } catch (error) {
-    app.questionFiles = [];
-    app.questionFilesAvailable = false;
-    app.questionFilesError = error?.message || 'Dosya listesi yüklenemedi.';
+    if (!app.questionFilesAvailable) {
+      app.questionFiles = [];
+      app.questionFilesError = error?.message || 'Dosya listesi yüklenemedi.';
+    } else {
+      app.legacyQuestionGroups = [];
+      app.legacyQuestionGroupsError = error?.message || 'Eski yüklemeler yüklenemedi.';
+    }
   } finally {
     app.questionFilesLoading = false;
     app.questionFilesLoaded = true;
@@ -4005,6 +4046,36 @@ document.addEventListener('click', async (event) => {
       showToast('Dosya ve ona bağlı sorular silindi.');
     } catch (error) {
       questionFileDelete.disabled = false;
+      showToast(normalizeError(error));
+    }
+    return;
+  }
+  const legacyQuestionDelete = target.closest('[data-legacy-question-delete]');
+  if (legacyQuestionDelete) {
+    if (!isAdmin() || !app.questionFilesAvailable) return;
+    const group = app.legacyQuestionGroups.find((item) => item.id === legacyQuestionDelete.dataset.legacyQuestionDelete);
+    if (!group) return;
+    const courseTitle = questionFileCourseTitle(group);
+    if (!window.confirm(`${courseTitle} · ${exactQuestionTime(group.created_at)} zamanında eklenen ${group.question_ids.length.toLocaleString('tr-TR')} eski soru kalıcı olarak silinsin mi?`)) return;
+    legacyQuestionDelete.disabled = true;
+    try {
+      let deletedCount = 0;
+      for (let offset = 0; offset < group.question_ids.length; offset += 500) {
+        const batch = group.question_ids.slice(offset, offset + 500);
+        const { data, error } = await app.client.from('question_bank').delete().in('id', batch).select('id');
+        if (error) throw error;
+        deletedCount += data?.length || 0;
+      }
+      if (deletedCount !== group.question_ids.length) throw new Error(`Beklenen ${group.question_ids.length} sorudan ${deletedCount} tanesi silindi. Listeyi yenileyip kalan grubu kontrol et.`);
+      app.legacyQuestionGroups = app.legacyQuestionGroups.filter((item) => item.id !== group.id);
+      app.questionBankLoaded = false;
+      app.questionBankAvailable = false;
+      app.questionBankRequestedKey = 'pending';
+      app.db.questions = [];
+      await loadAdminQuestions();
+      showToast(`${deletedCount.toLocaleString('tr-TR')} eski soru silindi.`);
+    } catch (error) {
+      legacyQuestionDelete.disabled = false;
       showToast(normalizeError(error));
     }
     return;
