@@ -2671,7 +2671,7 @@ const legal = {
   kvkk: { title: 'KVKK Aydınlatma Metni', html: `
     <p><strong>Son güncelleme:</strong> 1 Aralık 2026</p>
     <h3>1. Veri sorumlusu</h3>
-    <p>6698 sayılı Kişisel Verilerin Korunması Kanunu (“KVKK”) kapsamında veri sorumlusu, YKS Temel At platformunu işleten Yiğit'tir. KVKK kapsamındaki başvurularınızı <strong>attemelini@gmail.com</strong> adresine iletebilirsiniz.</p>
+    <p>6698 sayılı Kişisel Verilerin Korunması Kanunu (“KVKK”) kapsamında veri sorumlusu, YKS Temel At platformunu işleten <strong>Kağan Aydın</strong>'dır. KVKK kapsamındaki başvurularınızı <strong>attemelini@gmail.com</strong> adresine iletebilirsiniz.</p>
     <h3>2. İşlenen kişisel veriler ve işleme amaçları</h3>
     <ul>
       <li><strong>Kimlik ve hesap verileri:</strong> ad, soyad, kullanıcı adı ve e-posta adresi; hesabın oluşturulması ve yönetilmesi, oturum açılması ve platform hizmetlerinin sunulması için işlenir.</li>
@@ -2701,22 +2701,27 @@ const legal = {
     <p>Haklarınıza ilişkin taleplerinizi kimliğinizi doğrulamaya elverişli bilgilerle birlikte, platform hesabınızda kayıtlı e-posta adresinden <strong>attemelini@gmail.com</strong> adresine iletebilirsiniz. Başvurularınız, talebin niteliğine göre en kısa sürede ve en geç otuz gün içinde sonuçlandırılır. Başvurular kural olarak ücretsizdir; işlemin ayrıca bir maliyet gerektirmesi hâlinde Kurul tarafından belirlenen ücret alınabilir. Başvurunuzun reddedilmesi, verilen yanıtı yetersiz bulmanız veya süresinde yanıt verilmemesi hâlinde, KVKK'da belirtilen süre ve usulle Kişisel Verileri Koruma Kuruluna şikâyette bulunabilirsiniz.</p>
   ` },
   terms: { title: 'Kullanım Koşulları', html: `
-    <p><strong>Son güncelleme:</strong> 27 Kasım 2026</p>
-    <p>Bu koşullar, YKS Temelini At hizmetini kullanan kişiler ile hizmeti işleten <strong>[İŞLETMECİNİN GERÇEK ADI SOYADI / TİCARET UNVANI]</strong> arasındaki kullanım kurallarını açıklar. Kayıt işlemini tamamlayarak bu koşulları kabul etmiş olursun.</p>
-    <h3>Hizmet</h3>
-    <p>Hizmet; TYT, AYT ve YDT ders/konu alanları, çalışma ilerlemesi, profil ve destek özelliklerinden oluşan bir YKS hazırlık platformudur. Bazı konu ve test ekranları henüz geliştirme aşamasındadır ve “Çok Yakında” olarak gösterilebilir. Platform ÖSYM'nin resmî hizmeti veya ÖSYM tarafından onaylanmış bir kaynak değildir.</p>
-    <h3>Hesap ve kullanım</h3>
+    <p><strong>Son güncelleme:</strong> 1 Aralık 2026</p>
+    <p>Bu Kullanım Koşulları, YKS Temel At platformunun işletmecisi <strong>Kağan Aydın</strong> ile platformu kullanan kişiler arasındaki kullanım kurallarını açıklar. Kayıt sırasında bu koşulları kabul ederek hesabını açabilirsin.</p>
+    <h3>Platformun kapsamı</h3>
+    <p>YKS Temel At; TYT, AYT ve YDT hazırlığı için ders ve konu bölümleri, testler, öğrenci profili, çalışma ilerlemesi ve destek alanları sunar. Bazı ders veya testler geliştirme aşamasında olabilir ve platformda “Çok Yakında” olarak gösterilebilir. Platform ÖSYM'nin resmî hizmeti veya ÖSYM tarafından onaylanmış bir kaynak değildir.</p>
+    <h3>Hesap ve güvenli kullanım</h3>
     <ul>
-      <li>Kayıt sırasında doğru ve güncel bilgi vermeli, hesabının güvenliğini ve şifreni korumalısın.</li>
-      <li>Hesabını başkasına kullandırmamalı; platformu hukuka aykırı faaliyet, spam, yetkisiz erişim denemesi veya hizmetin çalışmasını bozacak şekilde kullanmamalısın.</li>
-      <li>Görüş ve destek alanlarına başkasının özel bilgilerini, hukuka aykırı içeriği veya hakaret/tehdit içeren mesajları göndermemelisin.</li>
-      <li>Platformdaki metin, tasarım ve yazılım unsurlarını izin verilen kişisel kullanımın dışında kopyalamamalı veya yayımlamamalısın.</li>
+      <li>Kayıt sırasında doğru ve güncel bilgi vermeli, hesabının ve şifrenin güvenliğini sağlamalısın.</li>
+      <li>Hesabını başkasına kullandırmamalı ve başka bir kişinin hesabına izinsiz erişmemelisin. Hesabında olağan dışı bir durum fark edersen <strong>attemelini@gmail.com</strong> adresine bildirmelisin.</li>
+      <li>Platformu hukuka aykırı amaçlarla, spam göndermek, zararlı yazılım yaymak, güvenlik önlemlerini aşmak veya hizmetin çalışmasını bozmak için kullanmamalısın.</li>
+      <li>Görüş ve destek alanlarına başkalarının özel bilgilerini ya da hukuka aykırı, tehdit veya hakaret içeren içerikleri göndermemelisin.</li>
     </ul>
-    <h3>Eğitim içeriği ve hizmetin durumu</h3>
-    <p>İçerikler genel çalışma desteği sağlar; sınav sonucu, belirli bir başarı düzeyi veya kesintisiz erişim garantisi vermez. Geliştirme, bakım, güvenlik veya teknik nedenlerle içerik ve özellikler değişebilir, geçici olarak kullanılamayabilir ya da kaldırılabilir. Önemli değişiklikler platformda duyurulur.</p>
-    <h3>İhlal ve iletişim</h3>
-    <p>Koşulları veya yürürlükteki mevzuatı ihlal eden hesaplar, inceleme sonrasında sınırlandırılabilir veya askıya alınabilir. Hesap ve koşullarla ilgili başvurular için: <strong>[İŞLETMECİ İLETİŞİM E-POSTASI]</strong>. Kullanım koşulları güncellendiğinde yeni sürüm ve yürürlük tarihi bu ekranda yayımlanır.</p>
-    <p class="legal-note">Kayıt olurken kabul edilen kullanım koşulları ile KVKK aydınlatması ayrı metinlerdir. Kampanya tercihi ayrıca ve isteğe bağlıdır.</p>
+    <h3>İçerikler ve kullanım hakları</h3>
+    <p>Platformdaki soru, metin, tasarım ve yazılım unsurları yürürlükteki fikrî mülkiyet kurallarıyla korunabilir. İçerikleri kişisel çalışma amacıyla kullanabilirsin; işletmecinin izni olmadan toplu olarak kopyalayamaz, yeniden yayımlayamaz, satamaz veya ticari amaçla dağıtamazsın.</p>
+    <h3>Eğitim içeriği ve hizmetin devamlılığı</h3>
+    <p>Platform içerikleri sınava hazırlık desteği sunar; belirli bir sınav sonucu, başarı düzeyi veya kesintisiz erişim garantisi vermez. İçeriklerde hata fark edersen destek alanından bildirebilirsin. Bakım, güvenlik, geliştirme veya teknik nedenlerle özellikler değişebilir, geçici olarak durdurulabilir ya da kaldırılabilir. Önemli değişiklikler platformda duyurulur.</p>
+    <h3>Hesabın sınırlandırılması ve kapatılması</h3>
+    <p>Bu koşulların veya yürürlükteki mevzuatın ihlal edilmesi, güvenlik riski ya da hizmetin kötüye kullanılması hâlinde hesap, ihlalin niteliğine göre geçici olarak sınırlandırılabilir veya kapatılabilir. Mümkün olduğu ölçüde kullanıcıya bilgi verilir. Hesabını kapatma talebini <strong>attemelini@gmail.com</strong> adresine iletebilirsin. Kişisel verilerin saklanması ve silinmesine ilişkin esaslar KVKK Aydınlatma Metni'nde açıklanır.</p>
+    <h3>Kişisel veriler ve ayrı metinler</h3>
+    <p>Kişisel verilerin işlenmesine ilişkin amaçlar, hukuki sebepler, aktarım bilgileri ve hakların KVKK Aydınlatma Metni'nde açıklanır. Bu koşulları kabul etmek, kişisel verilerin işlenmesi için açık rıza verdiğin anlamına gelmez. Tanıtım ve kampanya iletileri için açık rıza ayrı ve isteğe bağlıdır.</p>
+    <h3>Güncellemeler ve iletişim</h3>
+    <p>Kullanım Koşulları güncellendiğinde yeni metin ve güncelleme tarihi bu ekranda yayımlanır. Hesap, içerik veya koşullarla ilgili sorularını <strong>attemelini@gmail.com</strong> adresine iletebilirsin. Uyuşmazlıklar yürürlükteki mevzuata göre yetkili mercilerde değerlendirilir; bu koşullar emredici yasal haklarını ortadan kaldırmaz.</p>
   ` },
   privacy: { title: 'Gizlilik ve Çerez Politikası', html: `
     <p><strong>Son güncelleme:</strong> 27 Kasım 2026</p>
@@ -4302,7 +4307,7 @@ document.addEventListener('submit', async (event) => {
         privacy_notice_acknowledged_at: data.has('noticeAcknowledged') ? acceptedAt : null,
         privacy_notice_version: '2026-12-01',
         terms_accepted_at: data.has('termsAccepted') ? acceptedAt : null,
-        terms_version: '2026-11-27',
+        terms_version: '2026-12-01',
         marketing_consent: marketingConsent,
         marketing_consent_at: marketingConsent ? acceptedAt : null,
         marketing_consent_version: marketingConsent ? '2026-12-01' : null
