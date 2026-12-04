@@ -878,41 +878,76 @@
     const id = esc(item.id);
     const options = statuses.map((status) =>
       '<option' + (status === item.status ? ' selected' : '') + '>' + status + '</option>').join('');
-    return '<article class="feedback-row">' +
-      '<div class="admin-row-head"><strong>' + esc(item.subject) + '</strong><span>' + esc(item.status) + '</span></div>' +
+    return '<details class="feedback-row" data-question-report-id="' + id + '" data-question-report-status="' + esc(item.status) + '">' +
+      '<summary style="cursor:pointer;padding:8px 0;overflow-wrap:anywhere"><strong>' + esc(item.subject) + '</strong> · ' +
+      esc(item.status) + '</summary>' +
       '<small class="feedback-meta">' + date(item.created_at) + (item.username ? ' · @' + esc(item.username) : '') + '</small>' +
       '<p style="white-space:pre-wrap;overflow-wrap:anywhere">' + esc(item.message) + '</p>' +
       '<div class="actions"><label>Durum <select data-feedback-status="' + id + '">' + options + '</select></label>' +
-      '<button class="small-btn danger" type="button" data-feedback-delete="' + id + '">Sil</button></div></article>';
+      '<button class="small-btn danger" type="button" data-feedback-delete="' + id + '">Sil</button></div></details>';
   }
 
-  const loading = new WeakSet();
-  const renderedRows = new WeakMap();
-  async function loadQuestionReports() {
+  const inboxes = new WeakMap();
+  function applyReportFilter(list) {
+    const panel = list.parentElement;
+    const status = panel.querySelector('[data-question-report-filter]').value;
+    let count = 0;
+    for (const row of list.children) {
+      row.hidden = Boolean(status && row.dataset.questionReportStatus !== status);
+      if (!row.hidden) count++;
+    }
+    const toggle = panel.querySelector('[data-question-report-filter-toggle]');
+    toggle.textContent = status ? 'Durum · ' + status : 'Bildirimleri sınıflandır';
+    const empty = panel.querySelector('[data-question-report-empty]');
+    empty.textContent = list.childElementCount ? 'Bu durumda bildirim yok.' : 'Henüz soru bildirimi yok.';
+    empty.hidden = count > 0 || inboxes.get(list).markup === null;
+  }
+
+  function updateReportRows(list, state, markup) {
+    if (state.markup === markup) {
+      applyReportFilter(list);
+      return;
+    }
+    const openIds = new Set(Array.from(list.querySelectorAll('details[open]'), (row) => row.dataset.questionReportId));
+    const focused = document.activeElement;
+    const focusedId = focused?.closest('[data-question-report-id]')?.dataset.questionReportId;
+    const focusSelector = focused?.matches('[data-feedback-status]') ? '[data-feedback-status]'
+      : focused?.matches('[data-feedback-delete]') ? '[data-feedback-delete]' : 'summary';
+    list.innerHTML = markup;
+    state.markup = markup;
+    applyReportFilter(list);
+    for (const row of list.children) {
+      const id = row.dataset.questionReportId;
+      row.open = openIds.has(id);
+      if (id === focusedId && !row.hidden) row.querySelector(focusSelector)?.focus({ preventScroll: true });
+    }
+  }
+
+  async function loadQuestionReports(force = false) {
     const list = $('#adminPanel [data-question-report-list]');
-    if (!app.client || !isAdmin() || app.adminTab !== tabName || $('#adminOverlay').hidden || !list || loading.has(list)) return;
+    const state = inboxes.get(list);
+    if (!app.client || !state || !isAdmin() || app.adminTab !== tabName || $('#adminOverlay').hidden) return;
+    if (state.request && !force) return;
     const userId = app.user?.id;
-    const message = $('#adminPanel [data-question-report-message]');
-    loading.add(list);
+    const message = list.parentElement.querySelector('[data-question-report-message]');
+    const request = {};
+    state.request = request;
+    const isCurrent = () => state.request === request && list.isConnected && !$('#adminOverlay').hidden
+      && isAdmin() && app.user?.id === userId && app.adminTab === tabName;
     try {
       const { data, error } = await app.client.from('feedback').select(feedbackFields)
         .eq('category', category).order('created_at', { ascending: false }).limit(300);
       if (error) throw error;
-      if (!list.isConnected || !isAdmin() || app.user?.id !== userId || $('#adminOverlay').hidden) return;
-      const rows = data.map(questionReportRow).join('');
-      if (renderedRows.get(list) !== rows && !list.contains(document.activeElement)) {
-        list.innerHTML = rows;
-        renderedRows.set(list, rows);
-      }
-      message.textContent = rows ? '' : 'Henüz soru bildirimi yok.';
-      message.hidden = !!rows;
+      if (!isCurrent()) return;
+      updateReportRows(list, state, data.map(questionReportRow).join(''));
+      message.hidden = true;
     } catch (error) {
-      if (list.isConnected && isAdmin() && app.user?.id === userId) {
+      if (isCurrent()) {
         message.textContent = 'Soru bildirimleri alınamadı. ' + normalizeError(error);
         message.hidden = false;
       }
     } finally {
-      loading.delete(list);
+      if (state.request === request) state.request = null;
     }
   }
 
@@ -929,15 +964,38 @@
     }
     if (app.adminTab !== tabName) return renderDashboard();
     $$('[data-admin-tab]').forEach((button) => button.classList.toggle('active', button.dataset.adminTab === tabName));
-    $('#adminPanel').innerHTML = '<h3>Soru bildirimleri</h3>' +
-      '<div class="actions"><button class="small-btn" type="button" data-question-report-refresh>Listeyi yenile</button></div>' +
-      '<p class="empty" role="status" data-question-report-message>Bildirimler yükleniyor…</p><div data-question-report-list></div>';
-    void loadQuestionReports();
+    const panel = $('#adminPanel');
+    if (!panel.querySelector('[data-question-report-list]')) {
+      const filterOptions = statuses.map((status) => '<option>' + status + '</option>').join('');
+      panel.innerHTML = '<h3>Soru bildirimleri</h3><div class="actions">' +
+        '<button class="small-btn" type="button" data-question-report-filter-toggle aria-expanded="false" aria-controls="questionReportFilter">Bildirimleri sınıflandır</button>' +
+        '<select id="questionReportFilter" data-question-report-filter hidden aria-label="Bildirim durumuna göre filtrele">' +
+        '<option value="">Tüm bildirimler</option>' + filterOptions + '</select>' +
+        '<button class="small-btn" type="button" data-question-report-refresh>Listeyi yenile</button></div>' +
+        '<p class="empty" role="status" data-question-report-message>Bildirimler yükleniyor…</p>' +
+        '<p class="empty" role="status" data-question-report-empty hidden></p><div data-question-report-list></div>';
+      inboxes.set(panel.querySelector('[data-question-report-list]'), { markup: null, request: null });
+    }
+    void loadQuestionReports(true);
   };
 
   document.addEventListener('click', (event) => {
-    if (event.target.closest('[data-question-report-open]')) openQuestionReport();
-    else if (event.target.closest('[data-question-report-refresh]')) void loadQuestionReports();
+    const toggle = event.target.closest('[data-question-report-filter-toggle]');
+    if (toggle) {
+      const filter = $('#questionReportFilter');
+      filter.hidden = !filter.hidden;
+      toggle.setAttribute('aria-expanded', String(!filter.hidden));
+      if (!filter.hidden) filter.focus();
+    } else if (event.target.closest('[data-question-report-open]')) {
+      openQuestionReport();
+    } else if (event.target.closest('[data-question-report-refresh]')) {
+      void loadQuestionReports(true);
+    }
+  });
+  document.addEventListener('change', (event) => {
+    if (event.target.matches('[data-question-report-filter]')) {
+      applyReportFilter($('#adminPanel [data-question-report-list]'));
+    }
   });
   setInterval(() => {
     if (document.visibilityState === 'visible') void loadQuestionReports();
